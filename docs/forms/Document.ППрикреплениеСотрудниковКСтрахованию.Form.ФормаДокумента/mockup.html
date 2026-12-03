@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Прикрепление сотрудников к страхованию — форма документа</title>
+<style>
+:root{
+  --taxi-bg:#eef1f3; --taxi-panel:#fff; --taxi-border:#dde3e8;
+  --taxi-text:#2b2f33; --taxi-text-muted:#8b95a1;
+  --taxi-yellow:#ffda5c; --taxi-yellow-border:#e8b923;
+  --st-green:#2e9e5b; --st-blue:#2f7bd6; --st-grey:#8b95a1;
+  --st-red:#c0392b; --st-orange:#d98a1c;
+}
+*{box-sizing:border-box;}
+html,body{margin:0; padding:0;}
+body.window{
+  background:var(--taxi-bg);
+  font:13px/1.4 "Segoe UI", Arial, sans-serif;
+  color:var(--taxi-text);
+}
+.page{padding:16px 16px 28px;}
+.mock-note{
+  font-size:12px; line-height:1.45; color:#6a5b20;
+  background:#fff9e8; border:1px dashed #e8b923;
+  padding:8px 12px; margin:0 0 10px;
+}
+.state-title{font-size:12px; font-weight:600; color:#5c6b7a; margin:18px 0 6px;}
+.form{background:#fff; border:1px solid #d5dde3;}
+.caption{
+  display:flex; align-items:center; gap:8px;
+  padding:10px 16px 4px;
+  font-size:17px; font-weight:400; line-height:1.35;
+}
+.caption .nav{display:inline-flex; border:1px solid #c5ced6; border-radius:2px;}
+.caption .nav span{display:inline-block; width:22px; height:20px; line-height:18px; text-align:center; color:#5c6b7a; font-size:12px;}
+.caption .nav span + span{border-left:1px solid #c5ced6; color:#b3bcc4;}
+.caption .star{color:#b3bcc4; font-size:16px;}
+.cmdbar{
+  display:flex; gap:6px; align-items:center;
+  padding:8px 16px 8px;
+}
+.cmdbar .spacer{flex:1;}
+.btn{
+  display:inline-flex; align-items:center; gap:6px;
+  height:28px; padding:0 12px;
+  border:1px solid #c5ced6; border-radius:3px;
+  background:#fff; color:inherit; font:inherit;
+  cursor:pointer; white-space:nowrap;
+}
+.btn.primary{background:var(--taxi-yellow); border-color:var(--taxi-yellow-border); font-weight:600;}
+.btn.icon{padding:0 7px;}
+.btn.small{height:24px; padding:0 9px; font-size:12px;}
+.btn.small.icon{padding:0 5px;}
+.chev{display:block; flex:0 0 auto;}
+.b{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:16px; height:16px; padding:0 4px;
+  border-radius:8px;
+  background:#2b2f33; color:#fff; font-size:10px; font-weight:600;
+  margin-left:3px; flex:0 0 auto; line-height:1;
+  font-style:normal;
+}
+/* Закладки */
+.tabs{display:flex; gap:2px; padding:0 16px; border-bottom:1px solid #c5ced6;}
+.tab{
+  display:inline-flex; align-items:center;
+  padding:5px 12px 4px; margin-bottom:-1px;
+  border:1px solid #c5ced6; border-bottom-color:#c5ced6; border-radius:3px 3px 0 0;
+  background:#eef1f3; color:#3a4450; white-space:nowrap;
+}
+.tab.active{background:#fff; border-bottom-color:#fff;}
+.pagebody{padding:12px 16px 16px;}
+/* Шапка: подписи слева от полей */
+.hdr{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:0 36px;
+}
+.col{display:flex; flex-direction:column; gap:8px; min-width:0;}
+.row{display:flex; align-items:center; gap:8px; min-width:0; min-height:28px;}
+.lbl{flex:0 0 112px; color:#4b5560; white-space:nowrap; display:inline-flex; align-items:center;}
+.col.right .lbl{flex-basis:128px;}
+.lbl.auto{flex:0 0 auto;}
+.input{
+  display:flex; align-items:center;
+  height:28px; padding:0 4px 0 8px;
+  background:#fff; border:1px solid #c5ced6; border-radius:2px;
+  min-width:0; flex:1;
+}
+.input .val{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.input.w-num{flex:0 0 116px;}
+.input.w-date{flex:0 0 176px;}
+.ib{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  width:22px; height:22px; margin-left:2px;
+  border-left:1px solid #e1e6ea; color:#5c6b7a; font-size:12px;
+}
+.multiline{
+  margin-top:10px;
+  display:flex; gap:8px; align-items:flex-start;
+}
+.multiline .input{height:64px; align-items:flex-start; padding:6px 8px;}
+.multiline .input .val{white-space:normal; line-height:1.45;}
+/* Таблица */
+.tbar{
+  display:flex; gap:6px; align-items:center;
+  padding:0 0 8px;
+}
+.tbar .spacer{flex:1;}
+.search{
+  display:flex; align-items:center; width:220px; height:24px;
+  border:1px solid #c5ced6; border-radius:2px; padding:0 4px 0 8px;
+  color:#a3adb7; font-size:12px; background:#fff;
+}
+.search .val{flex:1;}
+.sheet{border:1px solid var(--taxi-border); background:#fff;}
+.grid{width:100%; border-collapse:collapse; table-layout:fixed; background:#fff;}
+.c-n{width:5%;}
+.c-d{width:18%;}
+.grid th{
+  background:#f4f6f7; font-weight:400; font-size:12px; color:#4b5560; text-align:left;
+  border-bottom:1px solid var(--taxi-border); border-right:1px solid #e6ebef;
+  padding:6px 8px; vertical-align:middle;
+}
+.grid td{
+  padding:5px 8px; height:28px; vertical-align:middle;
+  border-bottom:1px solid #eef1f3;
+}
+.grid td.n{text-align:center; color:var(--taxi-text-muted);}
+.grid th.n{text-align:center;}
+.grid td.emp{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+/* Выделение строки — только заливка, без боковой линии */
+.grid tr.current td{background:#fff3c4;}
+.grid tr.empty td{height:112px; border-bottom:none;}
+/* Спецификация */
+.spec{
+  margin-top:22px; background:#fff;
+  border:1px solid var(--taxi-border); padding:14px 16px 16px;
+}
+.spec h2{margin:0 0 6px; font-size:15px; font-weight:600;}
+.spec h3{margin:18px 0 6px; font-size:13.5px; font-weight:600;}
+.spec-lead{margin:0 0 10px; font-size:12.5px; color:var(--taxi-text);}
+.spec-table{width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed;}
+.spec-table col.c-num{width:42px;}
+.spec-table col.c-el{width:228px;}
+.spec-table col.c-type{width:268px;}
+.spec-table th,.spec-table td{
+  border:1px solid var(--taxi-border); padding:6px 10px;
+  text-align:left; vertical-align:top;
+  overflow-wrap:break-word; word-wrap:break-word;
+}
+.spec-table th{background:#f4f6f7; font-weight:600;}
+.spec-table td.num{text-align:center; font-weight:600;}
+.spec-table code{font-family:Consolas,"Courier New",monospace; font-size:11.5px;}
+.section-note{
+  background:#fff9e8; border:1px solid #f0d87a;
+  padding:12px 16px; font-size:12.5px; margin-top:16px;
+}
+.section-note p{margin:0 0 8px;}
+.section-note p:last-child{margin-bottom:0;}
+</style>
+</head>
+<body class="window">
+<div class="page">
+
+<p class="mock-note">Аннотация к примеру, не элемент формы. Чёрные кружки с номерами на форму 1С не выводятся. Раскладка по образцу форм документов 1С:ERP («Внутреннее потребление») и формы «Персонифицированный учёт расходов»: закладки «Основное», табличная часть с числом строк в заголовке, «Дополнительно»; подписи слева от полей. Документ на макете проведён: заголовок без «(создание)» — так платформа показывает проведённый документ. Кнопка «Ещё», стрелки перемещения строк и строка поиска без номеров — платформенные, состав не проектируется. Три состояния ниже — одна форма с разными открытыми закладками.</p>
+
+<div class="state-title">Состояние 1. Закладка «Основное»</div>
+<div class="form">
+  <div class="caption">
+    <span class="nav"><span>&#8592;</span><span>&#8594;</span></span>
+    <span class="star">&#9734;</span>
+    <span>Прикрепление сотрудников к страхованию 00-000001 от 01.03.2026 0:00:00</span>
+  </div>
+  <div class="cmdbar">
+    <button class="btn primary" type="button">Провести и закрыть <span class="b">1</span></button>
+    <button class="btn icon" type="button" title="Записать">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 1.5h9.5l2.5 2.5v10.5H2z" fill="#3d6fb6"/><rect x="4.5" y="1.5" width="6" height="4" fill="#fff"/><rect x="4" y="9" width="8" height="5.5" fill="#dfe8f5"/></svg>
+      <span class="b">2</span>
+    </button>
+    <button class="btn icon" type="button" title="Провести">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="2" y="1.5" width="10" height="13" fill="#fff" stroke="#6b7785"/><path d="M4 5h6M4 7.5h6M4 10h3" stroke="#9aa5b1" stroke-width="1"/><path d="M8 11.5l2 2 4-4.5" fill="none" stroke="#2e9e5b" stroke-width="1.8"/></svg>
+      <span class="b">3</span>
+    </button>
+    <span class="spacer"></span>
+    <button class="btn" type="button">Ещё
+      <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+  </div>
+  <div class="tabs">
+    <span class="tab active">Основное <span class="b">4</span></span>
+    <span class="tab">Сотрудники (1) <span class="b">5</span></span>
+    <span class="tab">Дополнительно <span class="b">6</span></span>
+  </div>
+  <div class="pagebody">
+    <div class="hdr">
+      <div class="col left">
+        <div class="row">
+          <span class="lbl">Номер: <span class="b">7</span></span>
+          <div class="input w-num"><span class="val">00-000001</span></div>
+          <span class="lbl auto">от: <span class="b">8</span></span>
+          <div class="input w-date"><span class="val">01.03.2026 0:00:00</span><span class="ib">
+            <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1" fill="none" stroke="#5c6b7a" stroke-width="1.2"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" fill="none" stroke="#5c6b7a" stroke-width="1.2"/></svg></span></div>
+        </div>
+        <div class="row">
+          <span class="lbl">Организация: <span class="b">10</span></span>
+          <div class="input"><span class="val">ООО «ТехноСервис»</span><span class="ib">&#9662;</span><span class="ib">&#10697;</span></div>
+        </div>
+        <div class="row">
+          <span class="lbl">Контрагент: <span class="b">11</span></span>
+          <div class="input"><span class="val">АО «Полис»</span><span class="ib">&#9662;</span><span class="ib">&#10697;</span></div>
+        </div>
+        <div class="row">
+          <span class="lbl">Договор: <span class="b">12</span></span>
+          <div class="input"><span class="val">Договор страхования № 14/2026 от 01.02.2026</span><span class="ib">&#9662;</span><span class="ib">&#10697;</span></div>
+        </div>
+      </div>
+      <div class="col right">
+        <div class="row">
+          <span class="lbl">Вид расхода: <span class="b">9</span></span>
+          <div class="input"><span class="val">Добровольное страхование сотрудников</span><span class="ib">&#9662;</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="multiline">
+      <span class="lbl">Комментарий: <span class="b">13</span></span>
+      <div class="input"><span class="val"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="state-title">Состояние 2. Закладка «Сотрудники (1)»</div>
+<div class="form">
+  <div class="caption">
+    <span class="nav"><span>&#8592;</span><span>&#8594;</span></span>
+    <span class="star">&#9734;</span>
+    <span>Прикрепление сотрудников к страхованию 00-000001 от 01.03.2026 0:00:00</span>
+  </div>
+  <div class="cmdbar">
+    <button class="btn primary" type="button">Провести и закрыть</button>
+    <button class="btn icon" type="button" title="Записать">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 1.5h9.5l2.5 2.5v10.5H2z" fill="#3d6fb6"/><rect x="4.5" y="1.5" width="6" height="4" fill="#fff"/><rect x="4" y="9" width="8" height="5.5" fill="#dfe8f5"/></svg>
+    </button>
+    <button class="btn icon" type="button" title="Провести">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="2" y="1.5" width="10" height="13" fill="#fff" stroke="#6b7785"/><path d="M4 5h6M4 7.5h6M4 10h3" stroke="#9aa5b1" stroke-width="1"/><path d="M8 11.5l2 2 4-4.5" fill="none" stroke="#2e9e5b" stroke-width="1.8"/></svg>
+    </button>
+    <span class="spacer"></span>
+    <button class="btn" type="button">Ещё
+      <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+  </div>
+  <div class="tabs">
+    <span class="tab">Основное</span>
+    <span class="tab active">Сотрудники (1)</span>
+    <span class="tab">Дополнительно</span>
+  </div>
+  <div class="pagebody">
+    <div class="tbar">
+      <button class="btn small" type="button">Добавить <span class="b">14</span></button>
+      <button class="btn small icon" type="button" title="Переместить вверх">&#129121;</button>
+      <button class="btn small icon" type="button" title="Переместить вниз">&#129123;</button>
+      <span class="spacer"></span>
+      <span class="search"><span class="val">Поиск (Ctrl+F)</span>&#215;</span>
+      <button class="btn small" type="button">Ещё
+        <svg class="chev" viewBox="0 0 12 8" width="9" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+    <div class="sheet">
+      <table class="grid">
+        <colgroup>
+          <col class="c-n">
+          <col>
+          <col class="c-d">
+          <col class="c-d">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="n">N <span class="b">15</span></th>
+            <th>Сотрудник <span class="b">16</span></th>
+            <th>Дата прикрепления <span class="b">17</span></th>
+            <th>Дата открепления <span class="b">18</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="current">
+            <td class="n">1</td>
+            <td class="emp">Сидоров Пётр Сергеевич</td>
+            <td>01.03.2026</td>
+            <td>31.12.2026</td>
+          </tr>
+          <tr class="empty"><td colspan="4"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="state-title">Состояние 3. Закладка «Дополнительно»</div>
+<div class="form">
+  <div class="caption">
+    <span class="nav"><span>&#8592;</span><span>&#8594;</span></span>
+    <span class="star">&#9734;</span>
+    <span>Прикрепление сотрудников к страхованию 00-000001 от 01.03.2026 0:00:00</span>
+  </div>
+  <div class="cmdbar">
+    <button class="btn primary" type="button">Провести и закрыть</button>
+    <button class="btn icon" type="button" title="Записать">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 1.5h9.5l2.5 2.5v10.5H2z" fill="#3d6fb6"/><rect x="4.5" y="1.5" width="6" height="4" fill="#fff"/><rect x="4" y="9" width="8" height="5.5" fill="#dfe8f5"/></svg>
+    </button>
+    <button class="btn icon" type="button" title="Провести">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="2" y="1.5" width="10" height="13" fill="#fff" stroke="#6b7785"/><path d="M4 5h6M4 7.5h6M4 10h3" stroke="#9aa5b1" stroke-width="1"/><path d="M8 11.5l2 2 4-4.5" fill="none" stroke="#2e9e5b" stroke-width="1.8"/></svg>
+    </button>
+    <span class="spacer"></span>
+    <button class="btn" type="button">Ещё
+      <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+  </div>
+  <div class="tabs">
+    <span class="tab">Основное</span>
+    <span class="tab">Сотрудники (1)</span>
+    <span class="tab active">Дополнительно</span>
+  </div>
+  <div class="pagebody">
+    <div class="hdr">
+      <div class="col left">
+        <div class="row">
+          <span class="lbl">Ответственный: <span class="b">19</span></span>
+          <div class="input"><span class="val">Иванова Анна Сергеевна</span><span class="ib">&#9662;</span><span class="ib">&#10697;</span></div>
+        </div>
+      </div>
+      <div class="col right"></div>
+    </div>
+  </div>
+</div>
+
+<section class="spec">
+  <h2>Спецификация элементов формы</h2>
+  <p class="spec-lead">Форма <code>ПСУФормаДокумента</code> документа <code>ПСУПрикреплениеСотрудниковКСтрахованию</code>, основная форма объекта, в расширении <code>ПСУПерсонифицированныйУчет</code>. Номера совпадают с бейджами на макете. Группы и страницы, без которых раскладку не повторить, — во второй таблице. Подписи полей — слева (положение заголовков подчинённых элементов «Авто» у групп, как в формах ERP).</p>
+  <table class="spec-table">
+    <colgroup>
+      <col class="c-num">
+      <col class="c-el">
+      <col class="c-type">
+      <col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th>№</th>
+        <th>Элемент</th>
+        <th>Тип / контрол 1С</th>
+        <th>Источник данных, обязательность и поведение</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td><code>ФормаПровестиИЗакрыть</code><br>Провести и закрыть</td>
+        <td>Кнопка, стандартная команда формы. Кнопка по умолчанию, важность «Главная».</td>
+        <td>Проводит документ и закрывает форму. Отдельный обработчик не пишется. Командная панель формы сверху. В меню «Ещё» — платформенные команды: показать в списке, изменить форму, отмена проведения, пометка удаления; состав не меняется. Проверки проведения — п. 15.</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td><code>ФормаЗаписать</code><br>Записать</td>
+        <td>Кнопка, стандартная команда формы. Отображение «Картинка», подсказка «Записать».</td>
+        <td>Запись без проведения, как пиктограмма «Записать» в формах ERP. Движения регистра при записи без проведения не формируются.</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td><code>ФормаПровести</code><br>Провести</td>
+        <td>Кнопка, стандартная команда формы. Отображение «Картинка», подсказка «Провести».</td>
+        <td>Проведение без закрытия формы. Открепление — на этой же форме: заполняется дата открепления (п. 18) и документ проводится повторно. Отдельной команды открепления и команды «разрешить редактирование» нет.</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td><code>ГруппаОсновное</code><br>Основное</td>
+        <td>Страница группы <code>ГруппаСтраницы</code>. Группировка «Вертикальная».</td>
+        <td>Открыта при открытии формы. Состав — таблица групп ниже: шапка в две колонки и комментарий на всю ширину под ней.</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td><code>ГруппаСотрудники</code><br>Сотрудники (N)</td>
+        <td>Страница группы <code>ГруппаСтраницы</code>. Группировка «Вертикальная».</td>
+        <td>Заголовок — «Сотрудники (N)», N — число строк табличной части, как «Товары (1)» в формах ERP. Пустая табличная часть — «Сотрудники» без скобок. Заголовок обновляет модуль формы: при создании на сервере, после записи, при добавлении, копировании и удалении строк (<code>ПослеУдаления</code>, <code>ПриОкончанииРедактирования</code> таблицы). Внутри — таблица <code>Сотрудники</code> с командной панелью (п. 14–18).</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td><code>ГруппаДополнительно</code><br>Дополнительно</td>
+        <td>Страница группы <code>ГруппаСтраницы</code>. Группировка «Вертикальная».</td>
+        <td>Вспомогательные реквизиты: «Ответственный» (п. 19). Другие реквизиты сюда не переносятся.</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td><code>Номер</code><br>Номер</td>
+        <td>Поле ввода. Стандартный реквизит <code>Номер</code>, строка.</td>
+        <td>Путь <code>Объект.Номер</code>. Автонумерация при записи, ручное изменение разрешено. На макете «00-000001» — условное представление: длину и префикс нумератора ТП не задаёт. Стоит в одной строке с датой (группа <code>ГруппаНомерДата</code>).</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td><code>Дата</code><br>от</td>
+        <td>Поле ввода. Стандартный реквизит <code>Дата</code>, дата и время. Заголовок «от».</td>
+        <td>Путь <code>Объект.Дата</code>. При создании — текущая дата сеанса. На макете 01.03.2026 0:00:00: день совпадает с датой прикрепления примера, время — полночь. Даты прикрепления и открепления — в строках (п. 17–18), не дата документа.</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td><code>ВидРасхода</code><br>Вид расхода</td>
+        <td>Поле ввода, выбор из списка. <code>ПеречислениеСсылка.<wbr>ПСУВидыПерсонифицированных<wbr>Расходов</code>.</td>
+        <td>Путь <code>Объект.ВидРасхода</code>. Обязательное: проверка заполнения «Выдавать ошибку», автоотметка незаполненного. Стоит справа на строке номера, как хозяйственная операция в документах ERP. Значения: <code>ДобровольноеСтрахованиеСотрудников</code> — «Добровольное страхование сотрудников»; <code>НегосударственноеПенсионноеОбеспечение</code> — «Негосударственное пенсионное обеспечение». Состав и обязательность полей от вида расхода не зависят. На макете — первое значение, пример «Дано».</td>
+      </tr>
+      <tr>
+        <td class="num">10</td>
+        <td><code>Организация</code><br>Организация</td>
+        <td>Поле ввода, кнопка выпадающего списка и открытия. <code>СправочникСсылка.Организации</code>.</td>
+        <td>Путь <code>Объект.Организация</code>. Обязательное: проверка заполнения «Выдавать ошибку», автоотметка незаполненного. По организации отбирается договор. Сотрудник по организации не отбирается (Р10). На макете ООО «ТехноСервис» — условное имя эталона.</td>
+      </tr>
+      <tr>
+        <td class="num">11</td>
+        <td><code>Контрагент</code><br>Контрагент</td>
+        <td>Поле ввода, кнопка выпадающего списка и открытия. <code>СправочникСсылка.Контрагенты</code>.</td>
+        <td>Путь <code>Объект.Контрагент</code>. Обязательное: проверка заполнения «Выдавать ошибку», автоотметка незаполненного. Страховщик или НПФ. В измерения регистра контрагент не входит: для движений берётся договор. На макете АО «Полис» — условное имя страховщика эталона.</td>
+      </tr>
+      <tr>
+        <td class="num">12</td>
+        <td><code>Договор</code><br>Договор</td>
+        <td>Поле ввода, кнопка выпадающего списка и открытия. <code>СправочникСсылка.<wbr>ДоговорыКонтрагентов</code>.</td>
+        <td>Путь <code>Объект.Договор</code>. Обязательное: проверка заполнения «Выдавать ошибку», автоотметка незаполненного. Связь параметров выбора — отбор по контрагенту и организации шапки. Значение, которое после смены организации или контрагента не попадает в отбор, очищается. На макете «Договор страхования № 14/2026 от 01.02.2026» — условное представление договора эталона.</td>
+      </tr>
+      <tr>
+        <td class="num">13</td>
+        <td><code>Комментарий</code><br>Комментарий</td>
+        <td>Поле ввода, многострочное, высота 3 строки, растягивается по горизонтали. Строка неограниченной длины.</td>
+        <td>Путь <code>Объект.Комментарий</code>. Необязательное. Стоит на закладке «Основное» под шапкой на всю ширину, как в формах ERP. На макете пусто: маркер сценария к этому документу не относится.</td>
+      </tr>
+      <tr>
+        <td class="num">14</td>
+        <td>Добавить</td>
+        <td>Стандартная команда «Добавить» таблицы <code>Сотрудники</code>.</td>
+        <td>Добавляет строку. Копирование, удаление и перемещение строк — стандартные команды той же панели, состав не ограничивается. Команд заполнения у документа нет: строки вводятся вручную.</td>
+      </tr>
+      <tr>
+        <td class="num">15</td>
+        <td><code>Сотрудники</code><br>таблица</td>
+        <td>Таблица формы, отображение «Список». Командная панель таблицы — своя (автозаполнение включено).</td>
+        <td>Путь <code>Объект.Сотрудники</code>, изменение состава строк включено. Колонка номера строки стандартная («N»). Порядок колонок: Сотрудник, Дата прикрепления, Дата открепления. Выделение строки — заливка фона, без полосы слева. При проведении строка пишет движение в РС <code>ПСУПрикреплениеСотрудников</code>: измерения Организация, Договор, Сотрудник, ВидРасхода, ДатаПрикрепления; ресурс ДатаОткрепления; регистратор — этот документ. Проверка заполнения — в модуле объекта. В табличной части сотрудник не повторяется с пересекающимися периодами. Ключ регистра (организация, договор, сотрудник, вид расхода, дата прикрепления) не должен быть записан другим проведённым документом — сообщение: «Сотрудник &lt;ФИО&gt; уже прикреплён документом &lt;документ&gt;; измените дату открепления в нём». Отдельная форма под сообщение не создаётся. Повторное прикрепление после открепления — новая строка с другой датой прикрепления. На макете одна строка.</td>
+      </tr>
+      <tr>
+        <td class="num">16</td>
+        <td><code>СотрудникиСотрудник</code><br>Сотрудник</td>
+        <td>Поле ввода колонки, кнопка выбора. <code>СправочникСсылка.ФизическиеЛица</code> (ТП, Р10).</td>
+        <td>Путь <code>Объект.Сотрудники.Сотрудник</code>. Обязательное: проверка заполнения «Выдавать ошибку», автоотметка незаполненного. Выбор из справочника физических лиц без связи параметров выбора: реквизита организации у справочника нет (Р10). Заголовок колонки «Сотрудник» не меняется. На макете Сидоров Пётр Сергеевич.</td>
+      </tr>
+      <tr>
+        <td class="num">17</td>
+        <td><code>СотрудникиДатаПрикрепления</code><br>Дата прикрепления</td>
+        <td>Поле ввода колонки. Дата, состав даты — дата.</td>
+        <td>Путь <code>Объект.Сотрудники.ДатаПрикрепления</code>. Обязательное: проверка заполнения «Выдавать ошибку», автоотметка незаполненного. Входит в ключ регистра: та же дата у того же сотрудника, договора, организации и вида расхода повторно не проводится. На макете 01.03.2026.</td>
+      </tr>
+      <tr>
+        <td class="num">18</td>
+        <td><code>СотрудникиДатаОткрепления</code><br>Дата открепления</td>
+        <td>Поле ввода колонки. Дата, состав даты — дата.</td>
+        <td>Путь <code>Объект.Сотрудники.ДатаОткрепления</code>. Необязательное, проверка заполнения реквизита «Не проверять». Пустая дата — сотрудник прикреплён бессрочно. Заполненная дата не раньше даты прикрепления той же строки; иначе проверка заполнения отказывает. Поле доступно и у проведённого документа: открепление — ввод даты и повторное проведение. На макете 31.12.2026.</td>
+      </tr>
+      <tr>
+        <td class="num">19</td>
+        <td><code>Ответственный</code><br>Ответственный</td>
+        <td>Поле ввода, кнопка выпадающего списка и открытия. <code>СправочникСсылка.Пользователи</code>.</td>
+        <td>Путь <code>Объект.Ответственный</code>. Необязательное. Закладка «Дополнительно», как в формах ERP. При создании подставляется текущий пользователь (<code>Пользователи.ТекущийПользователь()</code>). На макете «Иванова Анна Сергеевна» — условное имя пользователя сеанса.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Группы и страницы</h3>
+  <table class="spec-table">
+    <colgroup>
+      <col style="width:228px">
+      <col style="width:310px">
+      <col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Группа</th>
+        <th>Вид, группировка</th>
+        <th>Состав и свойства</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>ГруппаСтраницы</code></td>
+        <td>Страницы, отображение «Закладки сверху».</td>
+        <td>Страницы п. 4, 5, 6 в этом порядке. Растягивается по горизонтали и вертикали.</td>
+      </tr>
+      <tr>
+        <td><code>ГруппаШапка</code></td>
+        <td>Обычная группа. Группировка «Всегда горизонтальная».</td>
+        <td>На странице «Основное» первой. <code>ГруппаШапкаЛево</code> и <code>ГруппаШапкаПраво</code> — две колонки. Без заголовка, отображение «Нет», объединённая.</td>
+      </tr>
+      <tr>
+        <td><code>ГруппаШапкаЛево</code></td>
+        <td>Обычная группа. Группировка «Вертикальная».</td>
+        <td><code>ГруппаНомерДата</code>, <code>Организация</code>, <code>Контрагент</code>, <code>Договор</code>. Без заголовка, объединённая.</td>
+      </tr>
+      <tr>
+        <td><code>ГруппаНомерДата</code></td>
+        <td>Обычная группа. Группировка «Всегда горизонтальная».</td>
+        <td><code>Номер</code>, <code>Дата</code> (заголовок «от»). Без заголовка, объединённая.</td>
+      </tr>
+      <tr>
+        <td><code>ГруппаШапкаПраво</code></td>
+        <td>Обычная группа. Группировка «Вертикальная».</td>
+        <td><code>ВидРасхода</code>. Без заголовка, объединённая.</td>
+      </tr>
+      <tr>
+        <td><code>Комментарий</code> — без группы</td>
+        <td>Поле прямо на странице «Основное».</td>
+        <td>После <code>ГруппаШапка</code>, на всю ширину страницы.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="section-note">
+  <p><strong>Образец — формы документов ERP.</strong> Решение 30.11.2026: форма повторяет раскладку типовых документов ERP («Внутреннее потребление») и формы «Персонифицированный учёт расходов» (решение 29.11.2026). Закладки «Основное», «Сотрудники (N)», «Дополнительно». Подписи слева. Номер и дата одной строкой «Номер … от …». Вид расхода справа на строке номера — на месте хозяйственной операции. Комментарий — на «Основном» под шапкой. Ответственный — на «Дополнительно». «Записать» и «Провести» — пиктограммы рядом с «Провести и закрыть». Утверждённый 27.11.2026 макет без закладок этим заменён.</p>
+  <p><strong>Шапка.</strong> Слева — организация, контрагент и договор: то, что пользователь вводит сам и от чего зависит отбор договора. Справа — только вид расхода, как хозяйственная операция в ERP. Ответственный заполняется автоматически и уходит на «Дополнительно».</p>
+  <p><strong>Табличная часть на закладке.</strong> Правило вендора выносит на закладку таблицы, где строк меньше семи; таблицу с большим числом строк закладкой делать не запрещено. Здесь закладка — по образцу ERP, где табличная часть документа всегда своя страница с числом строк в заголовке. Команд заполнения нет: строки вводятся вручную, подменю «Заполнить» не нужно.</p>
+  <p><strong>Пример.</strong> Из «Дано» сценария: Сидоров Пётр Сергеевич, вид «Добровольное страхование сотрудников», прикрепление 01.03.2026, открепление 31.12.2026. Даты приёма и увольнения на эту форму не выводятся: они в регистре <code>ПСУКадровыеДатыФизическихЛиц</code> (ТП, 8.12). Организация, страховщик, договор, пользователь, номер и дата документа — условные значения, общие с формой учёта расходов: ООО «ТехноСервис», АО «Полис», договор страхования № 14/2026 от 01.02.2026, Иванова Анна Сергеевна, 00-000001, 01.03.2026. Комментарий пустой.</p>
+  <p><strong>Проведённый документ остаётся редактируемым.</strong> Открепление — та же форма: дата открепления и повторное проведение.</p>
+</div>
+
+</div>
+</body>
+</html>

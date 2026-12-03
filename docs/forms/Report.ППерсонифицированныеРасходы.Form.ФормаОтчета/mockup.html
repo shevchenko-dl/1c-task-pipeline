@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Персонифицированные расходы — форма отчёта</title>
+<style>
+:root{
+  --taxi-bg:#eef1f3; --taxi-panel:#fff; --taxi-border:#dde3e8;
+  --taxi-text:#2b2f33; --taxi-text-muted:#8b95a1;
+  --taxi-yellow:#ffda5c; --taxi-yellow-border:#e8b923;
+  --st-green:#2e9e5b; --st-blue:#2f7bd6; --st-grey:#8b95a1;
+  --st-red:#c0392b; --st-orange:#d98a1c;
+}
+*{box-sizing:border-box;}
+html,body{margin:0; padding:0;}
+body.window{
+  background:var(--taxi-bg);
+  font:13px/1.4 "Segoe UI", Arial, sans-serif;
+  color:var(--taxi-text);
+}
+.page{width:1280px; padding:12px 12px 28px;}
+.mock-note{
+  font-size:12px; line-height:1.45; color:#6a5b20;
+  background:#fff9e8; border:1px dashed #e8b923;
+  padding:8px 12px; margin:0 0 10px;
+}
+.form{
+  background:var(--taxi-bg);
+  border:1px solid #d5dde3;
+}
+.caption{
+  padding:10px 16px 2px;
+  font-size:14px; font-weight:600; line-height:1.35;
+}
+.cmdbar{
+  display:flex; gap:6px; align-items:center; flex-wrap:wrap;
+  padding:8px 16px 8px;
+}
+.btn{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 14px;
+  border:1px solid var(--taxi-border); border-radius:3px;
+  background:#fff; color:inherit; font:inherit;
+  cursor:pointer; white-space:nowrap;
+}
+.btn.primary{background:var(--taxi-yellow); border-color:var(--taxi-yellow-border);}
+.b{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:16px; height:16px; border-radius:50%;
+  background:#2b2f33; color:#fff; font-size:10px; font-weight:600;
+  margin-left:3px; flex:0 0 auto; line-height:1;
+}
+.chev{flex:0 0 auto; margin-left:6px; display:block;}
+.filter-bar{
+  display:flex; gap:12px; align-items:flex-end;
+  padding:2px 16px 12px;
+}
+.field{min-width:0; display:flex; flex-direction:column;}
+.field.period{width:252px; flex:0 0 252px;}
+.field.grow{flex:1 1 0;}
+.field label{
+  display:block; font-size:11px; color:var(--taxi-text-muted); margin-bottom:2px;
+}
+.input{
+  display:flex; align-items:center;
+  height:28px; padding:0 6px 0 8px;
+  background:#fff; border:1px solid #c5ced6; border-radius:2px;
+  min-width:0;
+}
+.input .val{
+  flex:1; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.pick{
+  flex:0 0 auto; margin-left:6px;
+  border:1px solid #c5ced6; background:#f7f8f9; color:#3a4450;
+  font-size:12px; line-height:1; padding:2px 5px 3px; border-radius:2px;
+}
+.sheet{
+  margin:0 12px 12px;
+  border:1px solid var(--taxi-border);
+  background:#fff;
+}
+.result-head{padding:12px 12px 8px;}
+.result-title{
+  text-align:center; font-size:16px; font-weight:600; line-height:1.3;
+  margin-bottom:6px;
+}
+.result-meta{font-size:12.5px; line-height:1.45; padding:0 4px;}
+.grid{width:100%; border-collapse:collapse; table-layout:fixed; background:#fff;}
+.grid col.c-lv{width:2%;}
+.grid col.c-emp{width:9.6%;}
+.grid col.c-kind{width:10.2%;}
+.grid col.c-dog{width:9.6%;}
+.grid col.c-dt{width:7.7%;}
+.grid col.c-sum{width:6.35%;}
+.grid th{
+  background:#f4f6f7; font-weight:600; font-size:11px; text-align:left;
+  border-bottom:1px solid var(--taxi-border); border-right:1px solid #e6ebef;
+  padding:4px 4px 5px; vertical-align:bottom;
+  overflow-wrap:anywhere; word-wrap:break-word; line-height:1.2;
+}
+.grid th .b{margin:0 0 3px;}
+.grid th .ht{display:block;}
+.grid th:last-child,.grid td:last-child{border-right:none;}
+.grid td{
+  padding:5px 4px; vertical-align:top;
+  border-bottom:1px solid #e6ebef; border-right:1px solid #eef2f5;
+  font-size:11.5px; line-height:1.3;
+  overflow-wrap:break-word; word-wrap:break-word;
+}
+.grid td.dt{white-space:nowrap; font-variant-numeric:tabular-nums;}
+.grid td.sum{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
+.grid td.lv{text-align:center; vertical-align:middle; padding:4px 2px;}
+.minus{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:14px; height:14px; border:1px solid #9aa7b2; background:#fff;
+  font-size:13px; line-height:1; color:#2b2f33;
+}
+.grid tr.grp td{background:#f3f6f8; font-weight:600;}
+.grid tr.tot td{background:#e8eef3; font-weight:600;}
+/* Выделение строки — только заливка, без боковой линии */
+.grid tr.current td{background:#fff3c4; font-weight:400;}
+.spec{
+  margin-top:22px; background:#fff;
+  border:1px solid var(--taxi-border); padding:14px 16px 16px;
+}
+.spec h2{margin:0 0 6px; font-size:15px; font-weight:600;}
+.spec-lead{margin:0 0 10px; font-size:12.5px; color:var(--taxi-text);}
+.spec-table{width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed;}
+.spec-table col.c-num{width:42px;}
+.spec-table col.c-el{width:210px;}
+.spec-table col.c-type{width:250px;}
+.spec-table th,.spec-table td{
+  border:1px solid var(--taxi-border); padding:6px 10px;
+  text-align:left; vertical-align:top;
+  overflow-wrap:break-word; word-wrap:break-word;
+}
+.spec-table th{background:#f4f6f7; font-weight:600;}
+.spec-table td.num{text-align:center; font-weight:600;}
+.spec-table code{font-family:Consolas,"Courier New",monospace; font-size:11.5px;}
+.section-note{
+  background:#fff9e8; border:1px solid #f0d87a;
+  padding:12px 16px; font-size:12.5px; margin-top:16px;
+}
+.section-note p{margin:0 0 8px;}
+.section-note p:last-child{margin-bottom:0;}
+</style>
+</head>
+<body class="window">
+<div class="page">
+
+<p class="mock-note">Аннотация к примеру, не элемент формы. Чёрные кружки с номерами на форму 1С не выводятся. Отчёт на макете уже сформирован. Жёлтая заливка — текущая строка табличного документа. Кнопка «Ещё» без номера — платформенное меню, состав не проектируется.</p>
+
+<div class="form">
+  <div class="caption">Персонифицированные расходы</div>
+  <div class="cmdbar">
+    <button class="btn primary" type="button">Сформировать <span class="b">1</span></button>
+    <button class="btn" type="button">Ещё
+      <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
+  </div>
+  <div class="filter-bar">
+    <div class="field period">
+      <label>Период <span class="b">2</span></label>
+      <div class="input">
+        <span class="val">01.01.2026 - 31.12.2026</span>
+        <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="#5c6b7a" stroke-width="1.4"/></svg>
+      </div>
+    </div>
+    <div class="field grow">
+      <label>Организация <span class="b">3</span></label>
+      <div class="input"><span class="val">ООО «ТехноСервис»</span><span class="pick" aria-hidden="true">…</span></div>
+    </div>
+    <div class="field grow">
+      <label>Сотрудник <span class="b">4</span></label>
+      <div class="input"><span class="val">Сидоров Пётр Сергеевич</span><span class="pick" aria-hidden="true">…</span></div>
+    </div>
+    <div class="field grow">
+      <label>Вид расхода <span class="b">5</span></label>
+      <div class="input">
+        <span class="val"></span>
+        <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="#5c6b7a" stroke-width="1.4"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="result-head">
+      <div class="result-title">Персонифицированные расходы <span class="b">6</span></div>
+      <div class="result-meta">Период: 01.01.2026 - 31.12.2026</div>
+      <div class="result-meta">Отбор: Организация Равно ООО «ТехноСервис» И Сотрудник Равно Сидоров Пётр Сергеевич</div>
+    </div>
+    <table class="grid">
+      <colgroup>
+        <col class="c-lv">
+        <col class="c-emp">
+        <col class="c-kind">
+        <col class="c-dog">
+        <col class="c-dt">
+        <col class="c-dt">
+        <col class="c-dt">
+        <col class="c-dt">
+        <col class="c-sum">
+        <col class="c-sum">
+        <col class="c-sum">
+        <col class="c-sum">
+        <col>
+      </colgroup>
+      <thead>
+        <tr>
+          <th></th>
+          <th><span class="b">7</span><span class="ht">Сотрудник</span></th>
+          <th><span class="b">8</span><span class="ht">Вид расхода</span></th>
+          <th><span class="b">9</span><span class="ht">Договор</span></th>
+          <th><span class="b">10</span><span class="ht">Дата прикрепления</span></th>
+          <th><span class="b">11</span><span class="ht">Дата открепления</span></th>
+          <th><span class="b">12</span><span class="ht">Дата приёма</span></th>
+          <th><span class="b">13</span><span class="ht">Дата увольнения</span></th>
+          <th><span class="b">14</span><span class="ht">Начальный остаток</span></th>
+          <th><span class="b">15</span><span class="ht">Оплачено (приход)</span></th>
+          <th><span class="b">16</span><span class="ht">Признано (расход)</span></th>
+          <th><span class="b">17</span><span class="ht">Конечный остаток</span></th>
+          <th><span class="b">18</span><span class="ht">Документ</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="grp">
+          <td class="lv"><span class="minus" aria-hidden="true">−</span></td>
+          <td>Сидоров Пётр Сергеевич</td>
+          <td></td>
+          <td></td>
+          <td class="dt">01.03.2026</td>
+          <td class="dt">31.12.2026</td>
+          <td class="dt">10.01.2026</td>
+          <td class="dt">15.11.2026</td>
+          <td class="sum">0,00</td>
+          <td class="sum">72&nbsp;000,00</td>
+          <td class="sum">72&nbsp;000,00</td>
+          <td class="sum">0,00</td>
+          <td></td>
+        </tr>
+        <tr class="current">
+          <td class="lv"></td>
+          <td>Сидоров Пётр Сергеевич</td>
+          <td>Добровольное страхование сотрудников</td>
+          <td>Договор страхования №&nbsp;14/2026 от&nbsp;01.02.2026</td>
+          <td class="dt">01.03.2026</td>
+          <td class="dt">31.12.2026</td>
+          <td class="dt">10.01.2026</td>
+          <td class="dt">15.11.2026</td>
+          <td class="sum">0,00</td>
+          <td class="sum">60&nbsp;000,00</td>
+          <td class="sum">0,00</td>
+          <td class="sum">60&nbsp;000,00</td>
+          <td>Персонифицированный учёт расходов 00-000001 от&nbsp;01.03.2026</td>
+        </tr>
+        <tr>
+          <td class="lv"></td>
+          <td>Сидоров Пётр Сергеевич</td>
+          <td>Негосударственное пенсионное обеспечение</td>
+          <td>Договор НПО №&nbsp;7/2026 от&nbsp;01.02.2026</td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="sum">0,00</td>
+          <td class="sum">12&nbsp;000,00</td>
+          <td class="sum">0,00</td>
+          <td class="sum">12&nbsp;000,00</td>
+          <td>Персонифицированный учёт расходов 00-000002 от&nbsp;01.03.2026</td>
+        </tr>
+        <tr>
+          <td class="lv"></td>
+          <td>Сидоров Пётр Сергеевич</td>
+          <td>Добровольное страхование сотрудников</td>
+          <td>Договор страхования №&nbsp;14/2026 от&nbsp;01.02.2026</td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="sum">60&nbsp;000,00</td>
+          <td class="sum">0,00</td>
+          <td class="sum">60&nbsp;000,00</td>
+          <td class="sum">0,00</td>
+          <td>Формирование расходов по страхованию 00-000001 от&nbsp;30.11.2026</td>
+        </tr>
+        <tr>
+          <td class="lv"></td>
+          <td>Сидоров Пётр Сергеевич</td>
+          <td>Негосударственное пенсионное обеспечение</td>
+          <td>Договор НПО №&nbsp;7/2026 от&nbsp;01.02.2026</td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="dt"></td>
+          <td class="sum">12&nbsp;000,00</td>
+          <td class="sum">0,00</td>
+          <td class="sum">12&nbsp;000,00</td>
+          <td class="sum">0,00</td>
+          <td>Формирование расходов по страхованию 00-000001 от&nbsp;30.11.2026</td>
+        </tr>
+        <tr class="tot">
+          <td class="lv"></td>
+          <td>Итого</td>
+          <td></td>
+          <td></td>
+          <td class="dt">01.03.2026</td>
+          <td class="dt">31.12.2026</td>
+          <td class="dt">10.01.2026</td>
+          <td class="dt">15.11.2026</td>
+          <td class="sum">0,00</td>
+          <td class="sum">72&nbsp;000,00</td>
+          <td class="sum">72&nbsp;000,00</td>
+          <td class="sum">0,00</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section class="spec">
+  <h2>Спецификация элементов формы</h2>
+  <p class="spec-lead">Форма <code>ФормаОтчета</code> отчёта <code>ППерсонифицированныеРасходы</code>. Номера совпадают с бейджами на макете. Префикс <code>П</code> — плейсхолдер, пока префикс проекта не присвоен. Текст запроса и соединение с физической таблицей регистра остаются в р. 8.8.</p>
+  <table class="spec-table">
+    <colgroup>
+      <col class="c-num">
+      <col class="c-el">
+      <col class="c-type">
+      <col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th>№</th>
+        <th>Элемент</th>
+        <th>Тип / контрол 1С</th>
+        <th>Источник данных, обязательность и поведение</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td><code>Сформировать</code><br>Сформировать</td>
+        <td>Кнопка командной панели. Стандартная команда отчёта на СКД. Кнопка по умолчанию формы.</td>
+        <td>Выводит вариант в поле <code>Результат</code> по текущим пользовательским настройкам. Отдельный обработчик не пишется. На макете отчёт уже сформирован, кнопка остаётся на панели.</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td><code>Период</code><br>Период</td>
+        <td>Поле пользовательской настройки. Параметр схемы <code>Период</code>, тип <code>СтандартныйПериод</code>.</td>
+        <td>Режим отображения «Быстрый доступ», группа настроек на форме под командной панелью. Слева в строке отборов: это граница данных. Пустое значение ТП отдельной проверкой не запрещает, автоотметка незаполненного не ставится. На макете период уже задан: 01.01.2026–31.12.2026. Тот же текст повторяется в шапке табличного документа.</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td><code>Организация</code><br>Организация</td>
+        <td>Поле пользовательской настройки, кнопка выбора. Отбор, <code>СправочникСсылка.Организации</code>.</td>
+        <td>Быстрый доступ. Вид сравнения по умолчанию «Равно»; отдельное поле вида сравнения на форму не выводится, смена вида сравнения — в стандартных настройках варианта. Пустой отбор выключен. На макете включён: ООО «ТехноСервис» — условное имя организации эталона, то же, что на форме прикрепления. В колонки результата организация не выводится.</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td><code>Сотрудник</code><br>Сотрудник</td>
+        <td>Поле пользовательской настройки, кнопка выбора. Отбор, <code>СправочникСсылка.ФизическиеЛица</code>.</td>
+        <td>Быстрый доступ, вид сравнения «Равно». Пустой отбор выключен: тогда в результате группировки по сотрудникам, попавшим в период. На макете отбор включён: Сидоров Пётр Сергеевич. Связь с организацией на отбор отчёта ТП не задаёт.</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td><code>ВидРасхода</code><br>Вид расхода</td>
+        <td>Поле пользовательской настройки, выбор из списка. Отбор, <code>ПеречислениеСсылка.<wbr>ПВидыПерсонифицированныхРасходов</code>.</td>
+        <td>Быстрый доступ, вид сравнения «Равно». Значения: <code>ДобровольноеСтрахованиеСотрудников</code> — «Добровольное страхование сотрудников»; <code>НегосударственноеПенсионноеОбеспечение</code> — «Негосударственное пенсионное обеспечение». Пустое поле — отбор выключен. На макете поле пустое, поэтому в результате оба вида. В шапке табличного документа этого отбора нет. Сценарий <code>&lt;шифр&gt;_02</code> включает отбор по виду «Негосударственное пенсионное обеспечение»: тогда остаются строки этого вида.</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td><code>Результат</code><br>Табличный документ</td>
+        <td>Поле табличного документа, только просмотр.</td>
+        <td>Бейдж стоит на заголовке внутри документа; поле охватывает шапку, таблицу и строку «Итого». Вариант по умолчанию: группировка «Сотрудник», детальные записи по регистратору. Вид расхода, договор и документ в детальной записи остаются отдельными колонками: одна строка формирования на оба вида схлопнула бы «Признано» и сценарий <code>&lt;шифр&gt;_03</code> перестал бы читаться. На макете группа развёрнута. Маркер «−» — платформенное сворачивание, отдельным элементом формы не делается. В шапке документа: заголовок отчёта, период, действующие отборы. Строка «Итого» — общие итоги. Жёлтая заливка — текущая строка, без зелёной полосы слева. Сортировку варианта макет не задаёт: строки примера стоят по дате документа, внутри даты сначала страхование, затем НПО, как в проверке сценария 03. Сверка сценариев — по составу строки, не по номеру строки. Статья расходов, организация и контрагент в таблицу не выводятся.</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td><code>Сотрудник</code><br>Сотрудник</td>
+        <td>Поле группировки варианта и колонка детальной записи. <code>СправочникСсылка.ФизическиеЛица</code>.</td>
+        <td>В строке группы — заголовок группировки. В детальной записи значение повторяется, чтобы строка документа читалась целиком: сценарии 01–03 сверяют сотрудника по детальной записи. В строке «Итого» — подпись «Итого». На макете везде Сидоров Пётр Сергеевич.</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td><code>ВидРасхода</code><br>Вид расхода</td>
+        <td>Колонка детальной записи. <code>ПеречислениеСсылка.<wbr>ПВидыПерсонифицированныхРасходов</code>.</td>
+        <td>В группе и в итоге пусто: внутри сотрудника виды разные, группировки по виду нет. В детальной записи — вид этой строки регистра. На макете две строки страхования и две строки НПО.</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td><code>Договор</code><br>Договор</td>
+        <td>Колонка детальной записи. <code>СправочникСсылка.<wbr>ДоговорыКонтрагентов</code>.</td>
+        <td>В группе и в итоге пусто. В детальной записи — договор строки. На макете представление условное: «Договор страхования № 14/2026 от 01.02.2026» — то же, что на форме прикрепления; «Договор НПО № 7/2026 от 01.02.2026» — договор эталона сценария 02, имя в ТП не задано.</td>
+      </tr>
+      <tr>
+        <td class="num">10</td>
+        <td><code>ДатаПрикрепления</code><br>Дата прикрепления</td>
+        <td>Колонка варианта. Дата.</td>
+        <td>Источник значения — р. 8.8, в макет не копируется. В детальной записи — дата прихода. У обеих строк документа формирования ячейка пустая. У строки НПО примера пустая: сценарий 02 вводит сотрудника и сумму, даты в строку не записывает, прикрепления по НПО в «Дано» нет. В группировке по сотруднику и в итоге — агрегат «Максимум»; пустая дата в максимум не входит. Если заполненных дат в группе нет, ячейка группы пустая. На макете у группы и итога 01.03.2026 — дата строки страхования.</td>
+      </tr>
+      <tr>
+        <td class="num">11</td>
+        <td><code>ДатаОткрепления</code><br>Дата открепления</td>
+        <td>Колонка варианта. Дата.</td>
+        <td>То же правило, что у даты прикрепления. На макете в детальной записи страхования 31.12.2026; у НПО и у документа формирования пусто. В группе и итоге максимум 31.12.2026.</td>
+      </tr>
+      <tr>
+        <td class="num">12</td>
+        <td><code>ДатаПриема</code><br>Дата приёма</td>
+        <td>Колонка варианта. Дата.</td>
+        <td>То же правило. На макете в детальной записи страхования 10.01.2026 из «Дано» сценария 01. У строки НПО пусто: в регистр эта дата попадает из документа учёта, а сценарий 02 её не заполняет. Живое чтение регистра кадровых дат в отчёт не добавлять. В группе и итоге максимум 10.01.2026.</td>
+      </tr>
+      <tr>
+        <td class="num">13</td>
+        <td><code>ДатаУвольнения</code><br>Дата увольнения</td>
+        <td>Колонка варианта. Дата.</td>
+        <td>То же правило. На макете в детальной записи страхования 15.11.2026; у НПО и у документа формирования пусто. В группе и итоге максимум 15.11.2026.</td>
+      </tr>
+      <tr>
+        <td class="num">14</td>
+        <td><code>НачальныйОстаток</code><br>Начальный остаток</td>
+        <td>Ресурс варианта. Число 15.2, неотрицательное.</td>
+        <td>Остаток на начало интервала строки, не оборот. В детальной записи — остаток по сотруднику, виду расхода и договору до движений этого документа. На макете: оба документа учёта 0,00; формирование страхования 60&nbsp;000,00; формирование НПО 12&nbsp;000,00. В группе и в итоге — остаток на начало периода отчёта. На макете 0,00. Формат с группировкой разрядов.</td>
+      </tr>
+      <tr>
+        <td class="num">15</td>
+        <td><code>Оплачено</code><br>Оплачено (приход)</td>
+        <td>Ресурс варианта. Число 15.2. Заголовок колонки — «Оплачено (приход)».</td>
+        <td>Оборот приход. В детальной записи — приход этого документа: страхование 60&nbsp;000,00, НПО 12&nbsp;000,00, обе строки формирования 0,00. В группе и в итоге — сумма оборота. На макете 72&nbsp;000,00. Сценарий 01 сверяет 60&nbsp;000,00 по строке документа учёта страхования, сценарий 02 — 12&nbsp;000,00 по строке НПО.</td>
+      </tr>
+      <tr>
+        <td class="num">16</td>
+        <td><code>Признано</code><br>Признано (расход)</td>
+        <td>Ресурс варианта. Число 15.2. Заголовок колонки — «Признано (расход)».</td>
+        <td>Оборот расход, положительным числом в своей колонке. В детальной записи документа учёта 0,00. В строках формирования: страхование 60&nbsp;000,00, НПО 12&nbsp;000,00 — это проверка сценария 03. В группе и в итоге сумма 72&nbsp;000,00. Документ формирования на макете датирован 30.11.2026 и попадает и в период до 31.12.2026, и в период сценария 03 (01.01.2026–30.11.2026).</td>
+      </tr>
+      <tr>
+        <td class="num">17</td>
+        <td><code>КонечныйОстаток</code><br>Конечный остаток</td>
+        <td>Ресурс варианта. Число 15.2, неотрицательное.</td>
+        <td>Остаток на конец интервала строки. В детальной записи — остаток по сотруднику, виду расхода и договору после документа: учёт страхования 60&nbsp;000,00, учёт НПО 12&nbsp;000,00, обе строки формирования 0,00. В группе и в итоге — остаток на конец периода отчёта. На макете 0,00: приход 72&nbsp;000,00 закрыт признанием 72&nbsp;000,00.</td>
+      </tr>
+      <tr>
+        <td class="num">18</td>
+        <td><code>Документ</code><br>Документ</td>
+        <td>Колонка детальной записи. Регистратор, составной тип документов-регистраторов РН <code>ППерсонифицированныеРасходы</code>.</td>
+        <td>В группе и в итоге пусто. В детальной записи — представление документа: наименование, номер и дата. Время в представление на макете не выводится. Две строки формирования показывают один документ. Номера условные, в ТП не заданы: учёт страхования 00-000001 от 01.03.2026, учёт НПО 00-000002 от 01.03.2026, формирование 00-000001 от 30.11.2026. Дата 01.03.2026 у документов учёта и дата 30.11.2026 у формирования взяты из сценария 03.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="section-note">
+  <p><strong>Размещение.</strong> Отчёт новый. Схема компоновки — в конфигурации ERP, форма <code>ФормаОтчета</code> — в расширении <code>ППерсонифицированныйУчет</code> (заимствование отчёта). Типовые отчёты и формы не меняются. Имя формы в ТП не задано, каталог макета — <code>ФормаОтчета</code>. Префикс <code>П</code> записан как в открытом вопросе 4. Печатная форма не проектируется.</p>
+  <p><strong>Состав экрана.</strong> Одна страница. Слева в строке отборов — период и организация, справа — сотрудник и вид расхода. Все четыре настройки пользователь задаёт сам; быстрый доступ включён у периода и трёх отборов. Команда «Настройки», выбор и сохранение варианта остаются стандартными командами формы отчёта на СКД и в меню «Ещё»; отдельная форма настроек не макетируется. Результат стоит на этой же странице: это тело отчёта, строк по сотрудникам ожидается больше семи. Закладка под короткую таблицу здесь ни при чём. Выделение строки — заливка фона.</p>
+  <p><strong>Группировка и остатки.</strong> Даты в строке сотрудника и в итоге считаются агрегатом «Максимум»; пустая дата в него не входит. Четыре даты у документа формирования пустые всегда. Начальный и конечный остаток в группе и в итоге — остаток на границе периода отчёта. Суммировать начальные остатки детальных строк нельзя: на макете это дало бы 72&nbsp;000,00 вместо 0,00. Оплачено и признано в группе суммируются. Оплачено — оборот приход, признано — оборот расход.</p>
+  <p><strong>Пример.</strong> Картинка — состояние после сценариев 01, 02 и 03, один сотрудник. Период на макете 01.01.2026–31.12.2026, как в открытии отчёта сценариев 01 и 02. Признание 60&nbsp;000,00 и 12&nbsp;000,00 из сценария 03 лежит внутри этого периода: документ формирования от 30.11.2026. Отбор по виду расхода выключен, поэтому видны оба вида; сценарий 02 дополнительно включает этот отбор. Условные имена, которые стоит повторять на соседних формах: ООО «ТехноСервис»; договор страхования № 14/2026 от 01.02.2026; договор НПО № 7/2026 от 01.02.2026; «Персонифицированный учёт расходов» 00-000001 и 00-000002 от 01.03.2026; «Формирование расходов по страхованию» 00-000001 от 30.11.2026. Номер 00-000001 у документа прикрепления — номер другого вида документа.</p>
+</div>
+
+</div>
+</body>
+</html>

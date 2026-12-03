@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Формирование расходов по страхованию — форма списка</title>
+<style>
+:root{
+  --taxi-bg:#eef1f3; --taxi-panel:#fff; --taxi-border:#dde3e8;
+  --taxi-text:#2b2f33; --taxi-text-muted:#8b95a1;
+  --taxi-yellow:#ffda5c; --taxi-yellow-border:#e8b923;
+  --st-green:#2e9e5b; --st-blue:#2f7bd6; --st-grey:#8b95a1;
+  --st-red:#c0392b; --st-orange:#d98a1c;
+}
+*{box-sizing:border-box;}
+html,body{margin:0; padding:0;}
+body.window{
+  background:var(--taxi-bg);
+  font:13px/1.4 "Segoe UI", Arial, sans-serif;
+  color:var(--taxi-text);
+}
+.page{padding:16px 16px 28px;}
+.mock-note{
+  font-size:12px; line-height:1.45; color:#6a5b20;
+  background:#fff9e8; border:1px dashed #e8b923;
+  padding:8px 12px; margin:0 0 10px;
+}
+.state-title{font-size:12px; font-weight:600; color:#5c6b7a; margin:18px 0 6px;}
+.form{background:#fff; border:1px solid #d5dde3;}
+.caption{
+  display:flex; align-items:center; gap:8px;
+  padding:10px 16px 4px;
+  font-size:17px; font-weight:400; line-height:1.35;
+}
+.caption .nav{display:inline-flex; border:1px solid #c5ced6; border-radius:2px;}
+.caption .nav span{display:inline-block; width:22px; height:20px; line-height:18px; text-align:center; color:#5c6b7a; font-size:12px;}
+.caption .nav span + span{border-left:1px solid #c5ced6; color:#b3bcc4;}
+.caption .star{color:#b3bcc4; font-size:16px;}
+.btn{
+  display:inline-flex; align-items:center; gap:6px;
+  height:28px; padding:0 12px;
+  border:1px solid #c5ced6; border-radius:3px;
+  background:#fff; color:inherit; font:inherit;
+  cursor:pointer; white-space:nowrap;
+}
+.btn.primary{background:var(--taxi-yellow); border-color:var(--taxi-yellow-border); font-weight:600;}
+.btn.icon{padding:0 7px;}
+.chev{display:block; flex:0 0 auto;}
+.b{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:16px; height:16px; padding:0 4px;
+  border-radius:8px;
+  background:#2b2f33; color:#fff; font-size:10px; font-weight:600;
+  margin-left:3px; flex:0 0 auto; line-height:1;
+  font-style:normal;
+}
+.body{padding:8px 16px 14px;}
+/* Быстрый отбор */
+.qfilter{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+.lbl{color:#4b5560; white-space:nowrap; display:inline-flex; align-items:center;}
+.input{
+  display:flex; align-items:center;
+  height:28px; padding:0 4px 0 8px;
+  background:#fff; border:1px solid #c5ced6; border-radius:2px;
+  min-width:0;
+}
+.input .val{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.input.w-org{width:300px;}
+.input.w-date{width:150px;}
+.ib{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  width:22px; height:22px; margin-left:2px;
+  border-left:1px solid #e1e6ea; color:#5c6b7a; font-size:12px;
+}
+/* Командная панель таблицы */
+.tbar{display:flex; gap:6px; align-items:center; padding:0 0 8px;}
+.tbar .spacer{flex:1;}
+.search{
+  display:flex; align-items:center; width:240px; height:28px;
+  border:1px solid #c5ced6; border-radius:2px; padding:0 4px 0 8px;
+  color:#a3adb7; font-size:12px; background:#fff;
+}
+.search .val{flex:1;}
+.anno{
+  padding:5px 10px;
+  font-size:11px; line-height:1.4; color:#6a5b20;
+  background:#fffdf6; border:1px dashed #f0d87a; border-bottom:none;
+}
+.sheet{border:1px solid var(--taxi-border); background:#fff;}
+.grid{width:100%; border-collapse:collapse; table-layout:fixed; background:#fff;}
+.c-pic{width:44px;}
+.c-num{width:120px;}
+.c-date{width:120px;}
+.c-org{width:230px;}
+.grid th{
+  background:#f4f6f7; font-weight:400; font-size:12px; color:#4b5560; text-align:left;
+  border-bottom:1px solid var(--taxi-border); border-right:1px solid #e6ebef;
+  padding:6px 8px; vertical-align:middle; white-space:nowrap;
+}
+.grid td{
+  padding:5px 8px; height:28px; vertical-align:middle;
+  border-bottom:1px solid #eef1f3;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.grid td.pic{text-align:center;}
+.grid tr.current td{background:#fff3c4;}
+.list-body{position:relative; min-height:250px; background:#fff;}
+.list-body.quiet{min-height:72px;}
+.overlay{
+  position:absolute; inset:0;
+  background:rgba(43,47,51,.28);
+  display:flex; align-items:center; justify-content:center;
+  padding:16px;
+}
+.modal{
+  width:460px; max-width:100%;
+  background:#fff;
+  border:1px solid #c5ced6;
+  box-shadow:0 8px 22px rgba(43,47,51,.18);
+  padding:14px 16px 12px;
+}
+.modal-title{margin:0 0 12px; font-size:15px; font-weight:400; line-height:1.35;}
+.mrow{display:flex; align-items:center; gap:8px;}
+.mrow + .mrow{margin-top:8px;}
+.mrow .lbl{flex:0 0 96px;}
+.mrow .input.w-org{width:auto; flex:1;}
+.modal-actions{
+  display:flex; justify-content:flex-end; gap:8px;
+  margin-top:14px;
+}
+.transition{
+  margin:0 16px 14px;
+  background:#fff9e8; border:1px dashed #e8b923;
+  padding:8px 12px; font-size:12.5px; line-height:1.45;
+  display:flex; gap:8px; align-items:flex-start;
+}
+.msg{
+  margin:0 16px 14px;
+  background:#fff9e8; border:1px solid #f0d87a; border-left:4px solid var(--st-orange);
+  padding:8px 12px;
+}
+.msg-k{font-size:11px; color:var(--taxi-text-muted); margin-bottom:2px;}
+.msg-t{font-size:13px; line-height:1.4;}
+/* Спецификация */
+.spec{
+  margin-top:22px; background:#fff;
+  border:1px solid var(--taxi-border); padding:14px 16px 16px;
+}
+.spec h2{margin:0 0 6px; font-size:15px; font-weight:600;}
+.spec-lead{margin:0 0 10px; font-size:12.5px; color:var(--taxi-text);}
+.spec-table{width:100%; border-collapse:collapse; font-size:12px; table-layout:fixed;}
+.spec-table col.c-num{width:42px;}
+.spec-table col.c-el{width:232px;}
+.spec-table col.c-type{width:250px;}
+.spec-table th,.spec-table td{
+  border:1px solid var(--taxi-border); padding:6px 10px;
+  text-align:left; vertical-align:top;
+  overflow-wrap:break-word; word-wrap:break-word;
+}
+.spec-table th{background:#f4f6f7; font-weight:600;}
+.spec-table td.num{text-align:center; font-weight:600;}
+.spec-table code{font-family:Consolas,"Courier New",monospace; font-size:11.5px;}
+.section-note{
+  background:#fff9e8; border:1px solid #f0d87a;
+  padding:12px 16px; font-size:12.5px; margin-top:16px;
+}
+.section-note p{margin:0 0 8px;}
+.section-note p:last-child{margin-bottom:0;}
+</style>
+</head>
+<body class="window">
+<div class="page">
+
+<p class="mock-note">Три кадра ниже — одна форма списка. Раскладка по образцу форм списков документов 1С:ERP («Внутреннее потребление»): быстрый отбор над списком, команды на панели списка, состояние документа — картинкой строки. Чёрные кружки с номерами на форму 1С не выводятся. Жёлтая подпись над таблицей — пометка макета, заголовка списка на форме нет. Поле поиска и кнопка «Ещё» без номеров: платформенные, состав меню не проектируется. Заливка строки — выделение текущей строки.</p>
+
+<div class="state-title">Состояние 1. Запрос перед подтверждением. Документов формирования ещё нет, список пуст.</div>
+<div class="form">
+  <div class="caption">
+    <span class="nav"><span>&#8592;</span><span>&#8594;</span></span>
+    <span class="star">&#9734;</span>
+    <span>Формирование расходов по страхованию</span>
+  </div>
+  <div class="body">
+    <div class="qfilter">
+      <span class="lbl">Организация: <span class="b">1</span></span>
+      <div class="input w-org"><span class="val"></span><span class="ib">&#9662;</span><span class="ib">&#215;</span></div>
+    </div>
+    <div class="tbar">
+      <button class="btn primary" type="button">Создать <span class="b">2</span></button>
+      <button class="btn icon" type="button" title="Скопировать">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="5" y="1.5" width="9" height="10" fill="#fff" stroke="#6b7785"/><rect x="2" y="4.5" width="9" height="10" fill="#fff" stroke="#3d6fb6"/></svg>
+        <span class="b">3</span>
+      </button>
+      <button class="btn" type="button">Сформировать расходы <span class="b">4</span></button>
+      <span class="spacer"></span>
+      <span class="search"><span class="val">Поиск (Ctrl+F)</span>&#215;</span>
+      <button class="btn" type="button">Ещё
+        <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+    <div class="anno">Динамический список <span class="b">5</span></div>
+    <div class="sheet">
+      <table class="grid">
+        <colgroup>
+          <col class="c-pic">
+          <col class="c-num">
+          <col class="c-date">
+          <col class="c-org">
+          <col>
+        </colgroup>
+        <thead>
+          <tr>
+            <th><span class="b">6</span></th>
+            <th>Номер <span class="b">7</span></th>
+            <th>Дата <span class="b">8</span></th>
+            <th>Организация <span class="b">9</span></th>
+            <th>Документ отражения <span class="b">10</span></th>
+          </tr>
+        </thead>
+      </table>
+      <div class="list-body">
+        <div class="overlay">
+          <div class="modal">
+            <div class="modal-title">Сформировать расходы <span class="b">11</span></div>
+            <div class="mrow">
+              <span class="lbl">Организация: <span class="b">12</span></span>
+              <div class="input w-org"><span class="val">ООО «ТехноСервис»</span><span class="ib">&#9662;</span><span class="ib">&#10697;</span></div>
+            </div>
+            <div class="mrow">
+              <span class="lbl">Дата: <span class="b">13</span></span>
+              <div class="input w-date"><span class="val">30.11.2026</span><span class="ib">
+                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="1" fill="none" stroke="#5c6b7a" stroke-width="1.2"/><path d="M1.5 6.5h13M5 1.5v3M11 1.5v3" fill="none" stroke="#5c6b7a" stroke-width="1.2"/></svg></span></div>
+            </div>
+            <div class="modal-actions">
+              <button class="btn primary" type="button">ОК <span class="b">14</span></button>
+              <button class="btn" type="button">Отмена <span class="b">15</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="mock-note">Отбор и командная панель на этом кадре не приглушены, чтобы читались бейджи. Пока запрос открыт, в клиенте недоступны и список, и панель.</p>
+
+<div class="state-title">Состояние 2. Подтверждение на 30.11.2026: документ создан и проведён, форма документа открыта.</div>
+<div class="form">
+  <div class="caption">
+    <span class="nav"><span>&#8592;</span><span>&#8594;</span></span>
+    <span class="star">&#9734;</span>
+    <span>Формирование расходов по страхованию</span>
+  </div>
+  <div class="body">
+    <div class="qfilter">
+      <span class="lbl">Организация:</span>
+      <div class="input w-org"><span class="val"></span><span class="ib">&#9662;</span><span class="ib">&#215;</span></div>
+    </div>
+    <div class="tbar">
+      <button class="btn primary" type="button">Создать</button>
+      <button class="btn icon" type="button" title="Скопировать">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="5" y="1.5" width="9" height="10" fill="#fff" stroke="#6b7785"/><rect x="2" y="4.5" width="9" height="10" fill="#fff" stroke="#3d6fb6"/></svg>
+      </button>
+      <button class="btn" type="button">Сформировать расходы</button>
+      <span class="spacer"></span>
+      <span class="search"><span class="val">Поиск (Ctrl+F)</span>&#215;</span>
+      <button class="btn" type="button">Ещё
+        <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+    <div class="sheet">
+      <table class="grid">
+        <colgroup>
+          <col class="c-pic">
+          <col class="c-num">
+          <col class="c-date">
+          <col class="c-org">
+          <col>
+        </colgroup>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Номер</th>
+            <th>Дата</th>
+            <th>Организация</th>
+            <th>Документ отражения</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="current">
+            <td class="pic" title="Проведён">
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="2.5" y="1.5" width="10" height="13" fill="#fff" stroke="#6b7785"/><path d="M4.5 5h6M4.5 7.5h6M4.5 10h3" stroke="#9aa5b1" stroke-width="1"/><path d="M8.5 11.5l2 2 4-4.5" fill="none" stroke="#2e9e5b" stroke-width="1.8"/></svg>
+            </td>
+            <td>00-000001</td>
+            <td>30.11.2026</td>
+            <td>ООО «ТехноСервис»</td>
+            <td>Отражение прочих доходов и расходов 00-000123 от 30.11.2026</td>
+          </tr>
+          <tr><td colspan="5" style="height:120px; border-bottom:none;"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="transition">
+    <span class="b">16</span>
+    <span>Команда открыла форму документа 00-000001 от 30.11.2026. Форма документа — отдельный макет <code>ФормаДокумента</code>.</span>
+  </div>
+</div>
+
+<div class="state-title">Состояние 3. Подтверждение на 31.01.2026: остатков нет, документ не записан, список пуст.</div>
+<div class="form">
+  <div class="caption">
+    <span class="nav"><span>&#8592;</span><span>&#8594;</span></span>
+    <span class="star">&#9734;</span>
+    <span>Формирование расходов по страхованию</span>
+  </div>
+  <div class="body">
+    <div class="qfilter">
+      <span class="lbl">Организация:</span>
+      <div class="input w-org"><span class="val"></span><span class="ib">&#9662;</span><span class="ib">&#215;</span></div>
+    </div>
+    <div class="tbar">
+      <button class="btn primary" type="button">Создать</button>
+      <button class="btn icon" type="button" title="Скопировать">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="5" y="1.5" width="9" height="10" fill="#fff" stroke="#6b7785"/><rect x="2" y="4.5" width="9" height="10" fill="#fff" stroke="#3d6fb6"/></svg>
+      </button>
+      <button class="btn" type="button">Сформировать расходы</button>
+      <span class="spacer"></span>
+      <span class="search"><span class="val">Поиск (Ctrl+F)</span>&#215;</span>
+      <button class="btn" type="button">Ещё
+        <svg class="chev" viewBox="0 0 12 8" width="10" height="6" aria-hidden="true"><path d="M1 1.2L6 6.2L11 1.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+    <div class="sheet">
+      <table class="grid">
+        <colgroup>
+          <col class="c-pic">
+          <col class="c-num">
+          <col class="c-date">
+          <col class="c-org">
+          <col>
+        </colgroup>
+        <thead>
+          <tr>
+            <th></th>
+            <th>Номер</th>
+            <th>Дата</th>
+            <th>Организация</th>
+            <th>Документ отражения</th>
+          </tr>
+        </thead>
+      </table>
+      <div class="list-body quiet"></div>
+    </div>
+  </div>
+  <div class="msg">
+    <div class="msg-k">Сообщение пользователю <span class="b">17</span></div>
+    <div class="msg-t">Нет остатков персонифицированных расходов на 31.01.2026</div>
+  </div>
+</div>
+
+<section class="spec">
+  <h2>Спецификация элементов формы</h2>
+  <p class="spec-lead">Форма <code>ПСУФормаСписка</code> документа <code>ПСУФормированиеРасходовПоСтрахованию</code> в расширении <code>ПСУПерсонифицированныйУчет</code>, основная форма списка. Имя формы в ТП не задано; префикс расширения — как у форм документов проекта. Номера совпадают с бейджами на макете и повторяются на трёх кадрах одной формы. Команды — на панели таблицы <code>Список</code>, как в формах списков ERP; командная панель формы не выводится.</p>
+  <table class="spec-table">
+    <colgroup>
+      <col class="c-num">
+      <col class="c-el">
+      <col class="c-type">
+      <col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th>№</th>
+        <th>Элемент</th>
+        <th>Тип / контрол 1С</th>
+        <th>Источник данных, обязательность и поведение</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td><code>ГруппаПользовательскихНастроек</code><br>Организация</td>
+        <td>Группа быстрых пользовательских настроек над списком. Элемент отбора динамического списка по полю <code>Организация</code>, режим отображения «Быстрый доступ».</td>
+        <td>Как в списках ERP: быстрый отбор платформы, своего реквизита формы и обработчика нет. Пустое значение — документы всех организаций. Значение сохраняется в пользовательских настройках списка. На всех кадрах пусто: сценарий отбор не задаёт.</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td><code>СписокСоздать</code><br>Создать</td>
+        <td>Кнопка, стандартная команда <code>Создать</code> таблицы <code>Список</code>. Кнопка по умолчанию.</td>
+        <td>Открывает форму нового документа. Это ручной путь ВИ-3: организация и дата на «Основном», отбор и «Заполнить» на закладке «Расходы», затем проведение. Команда «Сформировать расходы» стоит рядом и этот путь не закрывает.</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td><code>СписокСкопировать</code><br>Скопировать</td>
+        <td>Кнопка, стандартная команда <code>Скопировать</code> таблицы <code>Список</code>. Отображение «Картинка».</td>
+        <td>Как в списках ERP. Копия открывается новым документом; <code>ДокументОтражения</code> при копировании не переносится — он заполняется только проведением (р. 8.6).</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td><code>СформироватьРасходы</code><br>Сформировать расходы</td>
+        <td>Кнопка на панели таблицы <code>Список</code> после «Скопировать». Команда формы списка, важность «Обычная».</td>
+        <td>В меню «Ещё» не убирать. По нажатию открывает группу запроса (п. 11): показывает её и блокирует список, отбор и панель. Регламентного задания нет. Команде нужно право интерактивного проведения документа.</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td><code>Список</code><br>Динамический список</td>
+        <td>Таблица динамического списка. Реквизит формы <code>Список</code>, основная таблица формы.</td>
+        <td>Основная таблица <code>Документ.ПСУФормированиеРасходовПоСтрахованию</code>. Произвольный запрос не нужен. Подпись над таблицей на макете — пометка, на форме заголовка нет. Двойной щелчок по строке открывает форму документа. Выделение строки — заливка фона, без зелёной полосы. Сортировка по умолчанию — по дате. В состоянии 1 список пуст, в состоянии 2 одна текущая строка — документ, созданный командой.</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td>Картинка строки</td>
+        <td>Свойство таблицы <code>Список</code>: путь к данным картинки строки <code>Список.DefaultPicture</code> (стандартная картинка). Отдельной колонки нет.</td>
+        <td>Как в списках ERP: значок показывает состояние документа — проведён, не проведён, помечен на удаление. На кадре 2 — проведённый документ. Текстовой колонки «Проведён» нет.</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td><code>Номер</code><br>Номер</td>
+        <td>Колонка динамического списка. Стандартный реквизит <code>Номер</code>.</td>
+        <td>Путь <code>Список.Номер</code>. На макете «00-000001» — условное представление своего нумератора этого документа. Первая колонка, как в списках ERP.</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td><code>Дата</code><br>Дата</td>
+        <td>Колонка динамического списка. Стандартный реквизит <code>Дата</code>.</td>
+        <td>Путь <code>Список.Дата</code>. В списке формат даты без времени. Команда ставит выбранный день и время 0:00:00. На макете 30.11.2026.</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td><code>Организация</code><br>Организация</td>
+        <td>Колонка динамического списка. <code>СправочникСсылка.Организации</code>.</td>
+        <td>Путь <code>Список.Организация</code>. На макете ООО «ТехноСервис» — условное имя организации эталона, то же, что на формах документов проекта.</td>
+      </tr>
+      <tr>
+        <td class="num">10</td>
+        <td><code>ДокументОтражения</code><br>Документ отражения</td>
+        <td>Колонка динамического списка. <code>ДокументСсылка.<wbr>ПрочиеДоходыРасходы</code>.</td>
+        <td>Путь <code>Список.ДокументОтражения</code>. Заполняется проведением документа, в списке только просмотр. По колонке видно: команда провела документ и записала ссылку на ОПДР. На макете «Отражение прочих доходов и расходов 00-000123 от 30.11.2026», номер условный, тот же на форме документа. Колонок табличной части «Расходы», комментария и отборов заполнения в списке нет: они на форме документа.</td>
+      </tr>
+      <tr>
+        <td class="num">11</td>
+        <td><code>ГруппаЗапросПараметров</code><br>Сформировать расходы</td>
+        <td>Обычная группа без свёртки, заголовок «Сформировать расходы». Группировка «Вертикальная».</td>
+        <td>Группа формы списка, не отдельная форма и не новый объект метаданных. Видимость по умолчанию выключена. Команда п. 4 включает видимость и блокирует список, отбор и панель: щелчок по списку группу не закрывает. В группе только поля п. 12 и п. 13 (подписи слева) и кнопки п. 14 и п. 15. Пока группа открыта, это единственное доступное действие формы.</td>
+      </tr>
+      <tr>
+        <td class="num">12</td>
+        <td><code>ОрганизацияЗапроса</code><br>Организация</td>
+        <td>Поле ввода, кнопка выпадающего списка и открытия. Реквизит формы <code>ОрганизацияЗапроса</code>, <code>СправочникСсылка.Организации</code>.</td>
+        <td>Реквизит формы, не реквизит документа. Обязательное, пока открыта группа запроса: проверка заполнения «Выдавать ошибку», автоотметка незаполненного. При открытии запроса поле пустое: подстановка организации сеанса и значения быстрого отбора в ТП не задана. На макете заполнено ООО «ТехноСервис» — шаг сценария перед подтверждением. По «ОК» значение пишется в <code>Организация</code> создаваемого документа.</td>
+      </tr>
+      <tr>
+        <td class="num">13</td>
+        <td><code>ДатаЗапроса</code><br>Дата</td>
+        <td>Поле ввода, кнопка календаря. Реквизит формы <code>ДатаЗапроса</code>, дата без времени.</td>
+        <td>Реквизит формы, не реквизит документа. Обязательное, пока открыта группа запроса: проверка заполнения «Выдавать ошибку», автоотметка незаполненного. При открытии запроса поле пустое. На макете 30.11.2026 — дата сценария <code>ПСУ.01_04</code>. По «ОК» пишется в <code>Дата</code> документа временем 0:00:00. «Заполнить» читает остатки регистра <code>ПСУПерсонифицированныеРасходы</code> на эту дату.</td>
+      </tr>
+      <tr>
+        <td class="num">14</td>
+        <td><code>ЗапросОК</code><br>ОК</td>
+        <td>Кнопка группы запроса. Кнопка по умолчанию группы.</td>
+        <td>Подтверждение запускает создание. Пустая организация или пустая дата: документ не создаётся, группа остаётся открытой, срабатывает автоотметка незаполненного. Оба поля заполнены: создаётся документ <code>ПСУФормированиеРасходовПоСтрахованию</code>, в него переносятся организация и дата, <code>ОтборСотрудник</code> и <code>ОтборВидРасхода</code> остаются пустыми (все сотрудники и все виды), выполняется «Заполнить». Есть строки — документ проводится по алгоритму р. 8.6 и открывается его форма (п. 16). Форма ОПДР при этом не открывается. Строк нет — сообщение п. 17, документ не записывается, группа закрывается, список остаётся без новой строки.</td>
+      </tr>
+      <tr>
+        <td class="num">15</td>
+        <td><code>ЗапросОтмена</code><br>Отмена</td>
+        <td>Кнопка группы запроса.</td>
+        <td>Закрывает группу и снимает блокировку списка. Документ не создаётся, список не меняется. Другой кнопки закрытия у запроса нет.</td>
+      </tr>
+      <tr>
+        <td class="num">16</td>
+        <td>Переход к форме документа</td>
+        <td>Поведение команды после проведения. Элемента формы под этот номер нет.</td>
+        <td>Жёлтая плашка на кадре 2 — пометка макета. После успешного проведения команда открывает форму документа созданной строкой. Комментарий-маркер сценария пользователь заполняет уже в открытом документе, команда его не пишет. На макете открыт документ 00-000001 от 30.11.2026.</td>
+      </tr>
+      <tr>
+        <td class="num">17</td>
+        <td>Сообщение о пустых остатках</td>
+        <td>Сообщение пользователю. Элемента формы под этот номер нет.</td>
+        <td>Текст: «Нет остатков персонифицированных расходов на &lt;дата&gt;». Дата — та, что была в запросе, в формате дд.ММ.гггг. Документ не записывается. На кадре 3 дата 31.01.2026: документ персонифицированного учёта примера проведён 01.03.2026, на 31.01.2026 остатка по ООО «ТехноСервис» ещё нет. Запрос к этому моменту уже закрыт.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="section-note">
+  <p><strong>Образец — списки документов ERP.</strong> Решение 30.11.2026: форма списка повторяет списки типовых документов ERP («Внутреннее потребление», <code>ФормаСписка</code>). Быстрый отбор по организации — группа пользовательских настроек над списком. Команды «Создать» и «Скопировать» — на панели таблицы, «Скопировать» картинкой. Состояние документа — стандартной картинкой строки, без текстовой колонки. Колонки в порядке ERP: номер, затем дата. Утверждённый 27.11.2026 макет этим заменён. Формы списка в коде ещё нет: менять код не нужно.</p>
+  <p><strong>Запрос на этой форме.</strong> Организация и дата спрашиваются группой <code>ГруппаЗапросПараметров</code> формы списка, как в версии 27.11. Группа показывается модально, с единственной парой кнопок ОК и Отмена — правило вендора для вспомогательного действия из одного шага. Отдельной формы под запрос в ТП нет, новый объект метаданных не заводится, поэтому поля — реквизиты формы списка. Подписи полей запроса теперь слева, как на формах документов проекта.</p>
+  <p><strong>Команда.</strong> «ОК» создаёт документ, переносит организацию и дату, выполняет «Заполнить», проводит и открывает форму документа. Отборы по сотруднику и виду расхода команда не спрашивает и оставляет пустыми. «Отмена» документ не создаёт. Пустая табличная часть после «Заполнить» даёт сообщение кадра 3, документ не записывается. Регламентного задания нет.</p>
+  <p><strong>Пример.</strong> Кадры 1 и 2 — сценарий <code>ПСУ.01_04</code>: ООО «ТехноСервис», дата 30.11.2026, подтверждение. Номер 00-000001 и номер ОПДР 00-000123 условные, те же на форме документа. Кадр 3 — тот же список, дата запроса 31.01.2026, раньше документа учёта 01.03.2026: остатка нет, команда показывает сообщение и ничего не записывает.</p>
+</div>
+
+</div>
+</body>
+</html>
